@@ -1,5 +1,6 @@
 module stagger(input clk,
-input reset,
+input reset,//this module is just for the padding. we dont use this for teh actual comput.
+//we use the stagger. yes there is only 7 cycle here tough we need 10 cycle to totallyt propagate
 input start,
 input logic [7:0] a_in[3:0][3:0],
 input logic [7:0] b_in[3:0][3:0],

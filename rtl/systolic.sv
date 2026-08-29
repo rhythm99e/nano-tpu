@@ -33,12 +33,12 @@ generate
 for (i=0;i<4;i=i+1)begin: loopi
     for (j=0;j<4;j=j+1)begin: loopj
      pe p(
-        .clk(clk),
+        .clk(clk),// this does the task of propagation of the data
         .reset(reset),
         .a_in(a[i][j]),
         .b_in(b[i][j]),
         .result(c[i][j]),
-        .a_out(a[i][j+1]),
+        .a_out(a[i][j+1]),//here the data propagates
         .b_out(b[i+1][j])
      );
     end
