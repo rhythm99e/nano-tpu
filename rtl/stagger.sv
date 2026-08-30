@@ -16,6 +16,8 @@ always_ff @(posedge clk or posedge reset) begin
         cycle_count <=0;
         running <=0;
         done <=0;
+        a_out <= '{default: 8'd0}; 
+        b_out <= '{default: 8'd0}; 
     end
     else if(start && !running)begin
         running <=1;

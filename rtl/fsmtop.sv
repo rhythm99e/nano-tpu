@@ -44,7 +44,7 @@ module fsm_controller (
                     next_state = LOAD_BRAM;
             end
                         LOAD_BRAM: begin
-                if (byte_valid && load_counter == 5'd31)// the byte_valid is imp 
+                if (byte_valid && load_counter == 5'd30)// the byte_valid is imp 
                   //cause it shows complete 8 bits have arrived
                     next_state = LOAD_STAGGER;
             end
