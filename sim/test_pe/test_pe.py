@@ -1,6 +1,62 @@
 import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import FallingEdge,RisingEdge
+from dataclasses import dataclass
+import os
+import random
+#defining constants
+A_W,B_W,ACC_W =8,8,32
+INT8_MIN,INT8_MAX =-128,127
+CORNERS = [INT8_MIN, INT8_MIN + 1, -2, -1, 0, 1, 2, INT8_MAX - 1, INT8_MAX]#this is to define the corner cases. they are the cases which i think could cause problem. cause if the clk is mismatche then one can miss 
+SEED = int(os.environ.get("SEED", random.randrange(2**32)))#to inject random values
+#definign helper funtion:
+def to_bits(value:int,width:int)-<int:#this function will help the convert the python signed to hardware unsigned. 
+    return value & ((1<<width)-1)
+def from_bits(raw:int,width:int)->int:#this takes from the model and gives to python. this is mainly to handel the -ve
+    return raw-(1<<width) if raw>>(widht-1) else raw
+def read_signed(handel,width:int,what:str)->int:
+    try
+     raw =int(handel.value)#takes that form hardware.
+    except ValueError:
+        raise AssertionError(f"{what} has a X/Z bits")
+    return from_bits(raw,width)
+#defining classes
+@dataclass(frozen=True)
+class Txn:#this will be used to receive data
+  a:int
+  b:int
+  check:int
+  def __post_init__(self):
+    assert INT8_MIN<=self.a<=INT8_MAX, f" a out of range"
+    assert INT8_MIN<=self.b<=INT*_MAX, f"b out of range "
+    assert self.check in(0,1), f"not a valid value for check"
+class PEModel:
+    def __init__(self):
+        self.acc=0
+    def reset(self):
+        self.acc=0
+    def accumulate(self,t:Txm)->int:
+        prod=t.a*t.b
+        self.acc=to_bits(prod if t.chcek else prod+self.acc)
+class Stimulus:
+    #this class is responsible for creating the inputs which will be tested against the hardware
+    def __init__(self,rng):
+        self.rng=rng
+    def operand(self,corner_prob:float=0.3):
+        if self.rng.random()<corner_prob:
+            return self.rng.choice(CORNERS),self.rng.choice(CORNERS)#for a and b
+        return self.rng.randint(INT8_MIN,INT8_MAX),self.rng.randint(INT8_MIN,INT8_MAX)
+    def random(self,n:int,check_prob:float=0.3,corner_prob:float=0.2):#we use this only . and tweek the prob if we want near to edge or just random
+        return[
+            Txn(self.operand(corner_prob),int(self.rng.random()<check_prob))
+            for _ in range(n)
+        ]
+class Bench:
+    
+    
+
+
+
 @cocotb.test()
 async def test_load(dut):
     cocotb.start_soon(Clock(dut.clk,10,"ns").start())#the starta soon helps us run clock in parallel while the clock is there to help us crete clk and assign to dut.clk
