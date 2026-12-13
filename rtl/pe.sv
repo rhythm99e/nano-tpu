@@ -18,6 +18,7 @@ begin
         b_out<=b_in;
         result<=a_in*b_in;
     end
+    
     else
     begin
     a_out<= a_in;
