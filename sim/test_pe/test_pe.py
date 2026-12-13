@@ -38,7 +38,7 @@ class PEModel:
         self.acc=0
     def accumulate(self,t:Txn)->int:
         prod=t.a*t.b
-        self.acc=to_bits((prod if t.check else prod+self.acc),ACC_W)
+        self.acc=(prod if t.check else prod+self.acc)
         return self.acc
 class Stimulus:
     #this class is responsible for creating the inputs which will be tested against the hardware
@@ -48,9 +48,9 @@ class Stimulus:
         if self.rng.random()<corner_prob:
             return self.rng.choice(CORNERS),self.rng.choice(CORNERS)#for a and b
         return self.rng.randint(INT8_MIN,INT8_MAX),self.rng.randint(INT8_MIN,INT8_MAX)
-    def random(self,n:int,check_prob:float=0.3,corner_prob:float=0.2):#we use this only . and tweek the prob if we want near to edge or just random
+    def random(self,n:int=10,check_prob:float=0.3,corner_prob:float=0.2):#we use this only . and tweek the prob if we want near to edge or just random
         return[
-            Txn(self.operand(corner_prob),int(self.rng.random()<check_prob))#it returs a Txn object which can be used to stimulate late on.
+            Txn(*self.operand(corner_prob),int(self.rng.random()<check_prob))#it returs a Txn object which can be used to stimulate late on.
             for _ in range(n)
         ]
 class Bench:
@@ -124,5 +124,15 @@ async def test_basic(dut):
     bench=Bench(dut,SEED)
     await bench.start()
     await bench.cycle(Txn(3,4,0))
+@cocotb.test()
+async def test_random(dut):
+    bench=Bench(dut,SEED)
+    await bench.start()
+    await bench.run_random(7,0.4,0.1)
+@cocotb.test()
+async def test_corner(dut):
+    bench=Bench(dut,SEED)
+    await bench.start()
+    await bench.run_random(7,0.2,0.6)
 
     
