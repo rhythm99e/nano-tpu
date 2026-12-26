@@ -17,6 +17,16 @@ localparam int unsigned len= $clog2(CPb);
 logic [len-1:0]count;
 logic [7:0] m_data;//this will be used for buffer
 logic unsigned [3:0]count_data;
+logic rx_s1, rx_s2, rx_prev;
+always_ff @(posedge clk) begin
+    if (reset) begin rx_s1 <= 1; rx_s2 <= 1; rx_prev <= 1; end   
+    else begin
+        rx_s1   <= rx_i;     
+        rx_s2   <= rx_s1;  
+        rx_prev <= rx_s2;
+    end
+end
+wire start_edge = rx_prev && !rx_s2;//to create a edge trigger
 typedef enum logic [1:0]{
     IDLE,
     START,
@@ -28,7 +38,7 @@ always_ff @(posedge clk)begin
     count <= (count == len'(CPb-1)) ? '0 : count + 1'b1;
     case(s)
         IDLE:begin
-            if(rx_i==0)begin
+            if(start_edge&&rx_i==0)begin
             s<=START;
             count_data<=0;
             count<=0;
@@ -60,7 +70,12 @@ always_ff @(posedge clk)begin
         end
         STOP:begin
             if(count==len'(half))begin
-             s<=IDLE;
+                 s<=IDLE;
+             if(!rx_i)begin
+                frame_error<=1;
+             end
+             else
+             m_valid<=1;
              
             end
             else
